@@ -869,7 +869,7 @@ def run_load_checkpoint(
     return load_checkpoint(src, model, optimizer)
 import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from cs336_basics.tokenizer import Tokenizer
+from cs336_basics.tokenizer import Tokenizer, train_bpe
 def get_tokenizer(
     vocab: dict[int, bytes],
     merges: list[tuple[bytes, bytes]],
@@ -920,58 +920,12 @@ def run_train_bpe(
                 representing that <token1> was merged with <token2>.
                 Merges are ordered by order of creation.
     """
-    #initialize the vocabulary
-    vocab = _init_vocab({}, special_tokens)
-    #pretokenization
-    cnt_pretokens = Counter()
-    with open(input_path, 'r', encoding='UTF-8') as f:
-        text = f.read()
-    chunked_text = pre_tokenization(text, special_tokens)
-    for word in chunked_text:
-        cnt_pretokens[word_2_byte(word)] += 1
-    #merge
-    merge_rule = []
-    while len(vocab) < vocab_size:
-        pair_cnt = Counter()
-        for pretoken, cnt in cnt_pretokens.items():
-            #pretoken e.g. (b'a', b'b', b'x0f8')
-            for i in range(len(pretoken)-1):
-                pair = (pretoken[i], pretoken[i+1])
-                pair_cnt[pair] += cnt
-        if not pair_cnt:
-            break
-        max_cnt = max(pair_cnt.values())
-        candidate = [p for p,cnt in pair_cnt.items() if cnt == max_cnt]
-        merge_pair = max(pair_cnt.items(), key=lambda kv: (kv[1], kv[0]))[0]
-        merge_rule.append(merge_pair)
-        n = len(vocab)
-        new_token = merge_pair[0] + merge_pair[1]
-        vocab[n] = new_token
-        #now we can apply the merge to tokens
-        change = []
-        for pretoken, cnt in cnt_pretokens.items():
-            start_idx = [i for i in range(len(pretoken)-1) if pretoken[i:i+2] == merge_pair]
-            if start_idx:
-                i = 0
-                new_pre_token = []
-                while i < len(pretoken):
-                    if i in start_idx:
-                        new_pre_token.append(new_token)
-                        i += 2
-                    else:
-                        new_pre_token.append(pretoken[i])
-                        i += 1
-                new_pre_token = tuple(new_pre_token)
-                change.append([new_pre_token, pretoken, cnt])
-        if not change:
-            break
-        for new_t, old_t, cnt in change:
-            cnt_pretokens[new_t] += cnt
-            cnt_pretokens[old_t] -= cnt
-            if cnt_pretokens[old_t] <= 0:
-                del cnt_pretokens[old_t]
-
-    return vocab, merge_rule
+    return train_bpe(
+        input_path=input_path,
+        vocab_size=vocab_size,
+        special_tokens=special_tokens,
+        **kwargs,
+    )
 
                     
 
