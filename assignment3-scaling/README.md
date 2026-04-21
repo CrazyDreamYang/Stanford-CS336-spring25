@@ -65,21 +65,31 @@ This assignment requires running systematic experiments to collect data points:
 ```
 assignment3-scaling/
 ├── cs336_scaling/
+│   ├── analysis.py            # Power-law fitting and plotting utilities
+│   ├── data.py                # Byte-level tokenization, split creation, batch sampling
 │   ├── model.py               # Transformer LM implementation
+│   ├── training.py            # Single-run training/evaluation loop
 │   └── __init__.py
 ├── data/                      # Training datasets (user-provided)
 ├── experiments/               # Experiment scripts and results (user-created)
+├── tests/                     # Unit tests for model, data, training, and analysis
+├── prepare_data.py            # CLI to convert raw text into train/val .npy token arrays
+├── train.py                   # CLI for one training run
+├── run_experiments.py         # CLI for a small model-size sweep
+├── analyze_scaling.py         # CLI for fitting and plotting scaling curves
 ├── cs336_spring2025_assignment3_scaling.pdf  # Assignment handout
 ├── pyproject.toml             # Dependencies
 ├── uv.lock                    # Lock file
 └── README.md                  # This file
 ```
 
-**Note**: This assignment is primarily experimental/analytical. You'll need to create your own:
-- Training scripts
-- Data processing pipelines
-- Experiment tracking code
-- Analysis notebooks
+**Local experiment code**: The original assignment handout describes a training API workflow.
+This repository also includes a local, small-scale workflow for running experiments directly:
+- `prepare_data.py` builds tokenized train/validation arrays from TinyStories or another text file.
+- `train.py` runs one model configuration and writes a JSON metrics file.
+- `run_experiments.py` runs a small model-size sweep with shared training settings.
+- `analyze_scaling.py` reads run JSON files, fits simple power laws, and writes plots.
+- `tests/` provides smoke tests so the local workflow can be checked with `pytest`.
 
 ## Setup
 

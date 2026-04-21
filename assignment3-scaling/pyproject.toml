@@ -5,8 +5,11 @@ description = "CS 336 Assignment 3: Scaling Laws"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
     "requests>=2.32.3",
     "torch>=2.7.0",
+    "tqdm>=4.66.0",
 ]
 
 [tool.uv]
@@ -15,4 +18,4 @@ python-preference = "managed"
 
 
 [tool.setuptools.packages.find]
-include = ["cs336_basics"]
+include = ["cs336_scaling"]
